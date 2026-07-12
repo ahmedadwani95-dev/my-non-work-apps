@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1M57Q4SWWY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1M57Q4SWWY');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عداد الأذكار — الصباح والمساء والنوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ease: cubic-bezier(.22,.9,.3,1);
+  }
+  /* ====== Time-of-day themes ====== */
+  body[data-theme="sabah"]{
+    --bg1:#fdf6ec; --bg2:#f7e8d3; --bg3:#f3ddc0;
+    --card:#fffdf9; --card-done:#f6efe2;
+    --ink:#3a2d1c; --ink-soft:#7a6a52;
+    --accent:#c07a2d; --accent-deep:#9a5f1d;
+    --accent-soft:#f0dcc0;
+    --ring:#e8d3b4;
+    --glow:rgba(192,122,45,.18);
+    --sky1:#ffe9c7; --sky2:#ffd9a0;
+  }
+  body[data-theme="masaa"]{
+    --bg1:#f4eef7; --bg2:#e6dcef; --bg3:#d9cce6;
+    --card:#fdfbff; --card-done:#efe8f4;
+    --ink:#2e2440; --ink-soft:#6c5f82;
+    --accent:#7c5aa6; --accent-deep:#5e4185;
+    --accent-soft:#e3d6f0;
+    --ring:#d6c8e6;
+    --glow:rgba(124,90,166,.18);
+    --sky1:#e8d9f2; --sky2:#cdb6e3;
+  }
+  body[data-theme="nawm"]{
+    --bg1:#0e1430; --bg2:#121a3d; --bg3:#0a0f26;
+    --card:#1a2348; --card-done:#141b39;
+    --ink:#e9ecfb; --ink-soft:#9aa3cf;
+    --accent:#8fa3ff; --accent-deep:#b9c5ff;
+    --accent-soft:#26305c;
+    --ring:#2c376a;
+    --glow:rgba(143,163,255,.22);
+    --sky1:#16204a; --sky2:#0c1230;
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{
+    margin:0; padding:0;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    /* Page zoom: 150% of normal. Change to 1 to disable. */
+    zoom:1.5;
+    /* Font scale: 130% of the previous size. Change to 100% to revert. */
+    font-size:130%;
+  }
+  body{margin:0; padding:0;}
+  body{
+    font-size:1.0625rem;
+    font-family:"IBM Plex Sans Arabic", system-ui, sans-serif;
+    background:linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    color:var(--ink);
+    min-height:100vh;
+    transition:background .7s var(--ease), color .5s;
+  }
+
+  /* ====== Header ====== */
+  header{
+    position:relative;
+    padding:calc(16px + env(safe-area-inset-top)) 20px 12px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .orb{
+    position:absolute; top:-90px; left:50%; transform:translateX(-50%);
+    width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle at 50% 60%, var(--sky1), var(--sky2) 60%, transparent 72%);
+    filter:blur(6px); opacity:.9; pointer-events:none;
+    transition:background .7s var(--ease);
+  }
+  h1{
+    font-family:"Amiri", serif;
+    font-weight:700;
+    font-size:clamp(1.85rem, 7.5vw, 2.3rem);
+    margin:0;
+    position:relative;
+    letter-spacing:.5px;
+  }
+  .subtitle{
+    margin:8px 0 0; font-size:1rem; color:var(--ink-soft); position:relative;
+  }
+
+  /* ====== Tabs ====== */
+  .top-bar{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg, var(--bg1) 70%, transparent);
+    padding-top:4px;
+    transition:background .7s var(--ease);
+  }
+  nav{
+    display:flex; gap:8px; justify-content:center;
+    padding:6px 12px 10px; position:relative;
+  }
+  .tab{
+    border:1px solid var(--ring);
+    background:var(--card);
+    color:var(--ink-soft);
+    border-radius:999px;
+    padding:13px 16px;
+    min-height:52px;
+    flex:1; max-width:140px;
+    font-family:inherit; font-size:clamp(1rem, 4.2vw, 1.1rem); font-weight:600;
+    cursor:pointer;
+    transition:all .3s var(--ease);
+  }
+  .tab .ico{margin-inline-end:6px;}
+  .tab[aria-selected="true"]{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    box-shadow:0 6px 18px var(--glow);
+  }
+  body[data-theme="nawm"] .tab[aria-selected="true"]{color:#0e1430;}
+
+  /* ====== Progress ====== */
+  .progress-wrap{
+    max-width:680px; margin:0 auto; padding:0 20px 8px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .progress-bar{
+    flex:1; height:12px; border-radius:99px;
+    background:var(--accent-soft); overflow:hidden;
+  }
+  .progress-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--accent), var(--accent-deep));
+    border-radius:99px;
+    transition:width .45s var(--ease);
+  }
+  .progress-label{
+    font-size:1.02rem; font-weight:700; color:var(--ink-soft); min-width:76px; text-align:left;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ====== Cards ====== */
+  main{max-width:680px; margin:0 auto; padding:8px 14px calc(110px + env(safe-area-inset-bottom));}
+  .card{
+    scroll-margin-top:120px;
+    background:var(--card);
+    border:1px solid var(--ring);
+    border-radius:22px;
+    padding:18px 18px 16px;
+    margin-bottom:14px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .12s var(--ease), background .4s, border-color .4s, opacity .4s;
+    box-shadow:0 2px 10px rgba(0,0,0,.04);
+    position:relative;
+  }
+  body[data-theme="nawm"] .card{box-shadow:0 2px 14px rgba(0,0,0,.35);}
+  .card:active{transform:scale(.985);}
+  .card .label{
+    display:inline-block;
+    font-size:.92rem; font-weight:700;
+    color:var(--accent-deep);
+    background:var(--accent-soft);
+    border-radius:8px; padding:3px 10px;
+    margin-bottom:10px;
+  }
+  .card .text{
+    font-family:"Amiri", serif;
+    font-size:clamp(1.45rem, 5.8vw, 1.7rem);
+    line-height:2.2;
+    margin:0 0 14px;
+  }
+  .card .foot{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .count-bubble{
+    min-width:78px; height:78px; padding:0 16px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; font-weight:700;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 4px 14px var(--glow);
+    transition:transform .15s var(--ease), background .3s;
+  }
+  body[data-theme="nawm"] .count-bubble{color:#0e1430;}
+  .count-bubble.bump{transform:scale(1.18);}
+  .of-total{font-size:.98rem; color:var(--ink-soft);}
+  .hint{font-size:.98rem; color:var(--ink-soft);}
+  .card.done{
+    background:var(--card-done);
+    opacity:.62;
+    cursor:default;
+  }
+  .card.done .count-bubble{
+    background:transparent;
+    color:var(--accent-deep);
+    border:2px solid var(--accent);
+    box-shadow:none;
+    font-size:1.8rem;
+  }
+  .card.done .text{text-decoration:none;}
+  .card.done:active{transform:none;}
+
+  /* completion ripple */
+  @keyframes pop{
+    0%{transform:scale(.6); opacity:0;}
+    60%{transform:scale(1.08); opacity:1;}
+    100%{transform:scale(1); opacity:1;}
+  }
+  .card.just-done .count-bubble{animation:pop .45s var(--ease);}
+
+  /* ====== Footer / reset ====== */
+  .footer-bar{
+    position:fixed; bottom:0; left:0; right:0;
+    display:flex; justify-content:center;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, transparent, var(--bg3) 55%);
+    pointer-events:none;
+  }
+  .reset-btn{
+    pointer-events:auto;
+    border:1px solid var(--ring);
+    background:var(--card);
+    color:var(--ink);
+    font-family:inherit; font-size:1.08rem; font-weight:600;
+    border-radius:999px; padding:15px 28px;
+    min-height:52px;
+    cursor:pointer;
+    box-shadow:0 4px 16px rgba(0,0,0,.08);
+    transition:transform .12s var(--ease);
+  }
+  .reset-btn:active{transform:scale(.96);}
+
+  /* ====== Done banner ====== */
+  .done-banner{
+    display:none;
+    text-align:center;
+    background:var(--card);
+    border:1px dashed var(--accent);
+    border-radius:20px;
+    padding:26px 20px;
+    margin-bottom:14px;
+  }
+  .done-banner.show{display:block; animation:pop .5s var(--ease);}
+  .done-banner .big{font-family:"Amiri", serif; font-size:1.7rem; font-weight:700; color:var(--accent-deep); margin:0 0 8px;}
+  .done-banner p{margin:0; color:var(--ink-soft); font-size:1rem;}
+
+
+  /* ====== Edit mode ====== */
+  .edit-toggle{
+    border:1px solid var(--ring);
+    background:var(--card);
+    color:var(--ink);
+    width:48px; height:48px; border-radius:50%;
+    font-size:1.3rem; cursor:pointer;
+    flex-shrink:0;
+    transition:all .3s var(--ease);
+  }
+  .edit-toggle.active{
+    background:var(--accent); border-color:var(--accent); color:#fff;
+    box-shadow:0 4px 14px var(--glow);
+  }
+  body[data-theme="nawm"] .edit-toggle.active{color:#0e1430;}
+  body.editing .card{cursor:default;}
+  body.editing .card:active{transform:none;}
+  .card .tools{
+    display:none; justify-content:center; gap:8px; margin-top:4px;
+    flex-wrap:wrap;
+  }
+  body.editing .card .tools{display:flex;}
+  body.editing .card .foot{display:none;}
+  .tool-btn{
+    border:1px solid var(--ring);
+    background:var(--card);
+    color:var(--ink);
+    font-family:inherit; font-size:1rem; font-weight:600;
+    border-radius:12px; padding:12px 20px;
+    min-height:48px; cursor:pointer;
+  }
+  .tool-btn.move{
+    min-width:52px; padding:12px 0;
+    font-size:1.1rem;
+  }
+  .tool-btn:disabled{opacity:.35; cursor:default;}
+  .tool-btn.danger{color:#c0392b; border-color:#e3b6b0;}
+  body[data-theme="nawm"] .tool-btn.danger{color:#ff9d8f; border-color:#5a3a44;}
+  .edit-form{display:flex; flex-direction:column; gap:10px;}
+  .edit-form label{font-size:.92rem; font-weight:600; color:var(--ink-soft);}
+  .edit-form input, .edit-form textarea{
+    width:100%;
+    font-family:inherit;
+    font-size:1.08rem;
+    color:var(--ink);
+    background:var(--bg1);
+    border:1px solid var(--ring);
+    border-radius:12px;
+    padding:12px;
+  }
+  .edit-form textarea{
+    font-family:"Amiri", serif;
+    font-size:1.38rem; line-height:2;
+    min-height:150px; resize:vertical;
+  }
+  .edit-form .form-row{display:flex; gap:10px;}
+  .edit-form .form-row > div{flex:1;}
+  .edit-actions{display:flex; gap:10px; justify-content:center; margin-top:4px;}
+  .save-btn{
+    background:var(--accent); border:none; color:#fff;
+    font-family:inherit; font-size:1.05rem; font-weight:700;
+    border-radius:12px; padding:13px 30px; min-height:48px; cursor:pointer;
+  }
+  body[data-theme="nawm"] .save-btn{color:#0e1430;}
+  .footer-bar{gap:10px;}
+  .footer-bar .hidden{display:none;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+  /* S23 Ultra and similar tall phones (~384-412px viewport) */
+  @media (max-width:480px){
+    .progress-wrap{padding:0 14px 8px;}
+  }
+  /* very narrow / split-screen */
+  @media (max-width:340px){
+    .card .text{font-size:1.25rem;}
+    .tab{padding:10px 10px;}
+  }
+</style>
+</head>
+<body data-theme="sabah">
+
+<header>
+  <div class="orb" aria-hidden="true"></div>
+  <h1>عداد الأذكار</h1>
+  <p class="subtitle">اضغط على الذكر لينقص العداد</p>
+</header>
+
+<div class="top-bar">
+<nav role="tablist" aria-label="أقسام الأذكار">
+  <button class="tab" role="tab" aria-selected="true" data-cat="sabah"><span class="ico">🌅</span>الصباح</button>
+  <button class="tab" role="tab" aria-selected="false" data-cat="masaa"><span class="ico">🌇</span>المساء</button>
+  <button class="tab" role="tab" aria-selected="false" data-cat="nawm"><span class="ico">🌙</span>النوم</button>
+</nav>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0 / 0</div>
+  <button class="edit-toggle" id="editToggle" title="تعديل الأذكار" aria-label="تعديل الأذكار">✎</button>
+</div>
+</div>
+
+<main>
+  <div class="done-banner" id="doneBanner">
+    <p class="big">تقبّل الله منك 🤍</p>
+    <p>أتممت جميع الأذكار في هذا القسم</p>
+  </div>
+  <div id="cards"></div>
+</main>
+
+<div class="footer-bar">
+  <button class="reset-btn" id="resetBtn">↺ البدء من جديد</button>
+  <button class="reset-btn hidden" id="addBtn">＋ إضافة ذكر</button>
+  <button class="reset-btn hidden" id="restoreBtn">استعادة الأصل</button>
+</div>
+
+<script>
+const DEFAULT_DATA = {
+  sabah: [
+    {l:"سيد الاستغفار", t:"اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.", n:1},
+    {l:"آية الكرسي", t:"أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿ اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ ﴾ [البقرة ٢٥٥]", n:1},
+    {t:"حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.", n:7},
+    {l:"سورة الإخلاص", t:"بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ ﴿ قُلْ هُوَ ٱللَّهُ أَحَدٌ، ٱللَّهُ ٱلصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ﴾", n:3},
+    {l:"سورة الفلق", t:"بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ ﴿ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ، مِن شَرِّ مَا خَلَقَ، وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ، وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴾", n:3},
+    {l:"سورة الناس", t:"بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ ﴿ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ، مَلِكِ ٱلنَّاسِ، إِلَٰهِ ٱلنَّاسِ، مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ، ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ، مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ ﴾", n:3},
+    {t:"أصبحنا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد صلى الله عليه وسلم، وعلى ملة أبينا إبراهيم حنيفًا مسلمًا وما كان من المشركين.", n:1},
+    {t:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.", n:100},
+    {t:"سبحان الله وبحمده عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.", n:3},
+    {t:"سبحان الله وبحمده.", n:100},
+    {t:"اللهم بك أصبحنا وبك أمسينا، وبك نحيا وبك نموت وإليك النشور.", n:1},
+    {t:"أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده، وأعوذ بك من شر ما في هذا اليوم وشر ما بعده، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر.", n:1},
+    {t:"يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين.", n:3},
+    {t:"اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءًا أو أجرّه إلى مسلم.", n:1},
+    {t:"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديّ ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أُغتال من تحتي.", n:1},
+    {t:"بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.", n:3},
+    {t:"أعوذ بكلمات الله التامات من شر ما خلق.", n:3},
+    {t:"رضيت بالله ربًّا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًّا.", n:3},
+    {t:"اللهم إني أصبحت أُشهدك، وأُشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدًا عبدك ورسولك.", n:4},
+    {t:"اللهم ما أصبح بي من نعمة أو بأحد من خلقك، فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر.", n:1},
+    {t:"اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.", n:3},
+    {t:"اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت.", n:3},
+    {t:"أصبحنا وأصبح الملك لله رب العالمين، اللهم إني أسألك خير هذا اليوم: فتحه، ونصره، ونوره، وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده.", n:1},
+    {t:"اللهم صلِّ وسلِّم وبارك على نبينا محمد.", n:10},
+    {t:"اللهم إنا نعوذ بك من أن نشرك بك شيئًا نعلمه، ونستغفرك لما لا نعلمه.", n:3},
+    {t:"اللهم إني أعوذ بك من الهم والحزن، وأعوذ بك من العجز والكسل، وأعوذ بك من الجبن والبخل، وأعوذ بك من غلبة الدَّين وقهر الرجال.", n:3},
+    {t:"أستغفر الله العظيم الذي لا إله إلا هو، الحي القيوم، وأتوب إليه.", n:3},
+    {t:"يا رب لك الحمد كما ينبغي لجلال وجهك ولعظيم سلطانك.", n:3},
+    {t:"اللهم إني أسألك علمًا نافعًا، ورزقًا طيبًا، وعملًا متقبَّلًا.", n:1},
+    {t:"اللهم أنت ربي لا إله إلا أنت، عليك توكلت وأنت رب العرش العظيم، ما شاء الله كان وما لم يشأ لم يكن، ولا حول ولا قوة إلا بالله العلي العظيم، أعلم أن الله على كل شيء قدير، وأن الله قد أحاط بكل شيء علمًا، اللهم إني أعوذ بك من شر نفسي ومن شر كل دابة أنت آخذ بناصيتها، إن ربي على صراط مستقيم.", n:1},
+    {t:"أستغفر الله وأتوب إليه.", n:100}
+  ],
+  masaa: [
+    {l:"سيد الاستغفار", t:"اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك عليّ وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت.", n:1},
+    {l:"آية الكرسي", t:"أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿ اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ ﴾", n:1},
+    {t:"حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.", n:7},
+    {l:"خواتيم سورة البقرة", t:"أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿ آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ • لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ ﴾ [البقرة ٢٨٥–٢٨٦]", n:1},
+    {l:"سورة الإخلاص", t:"بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ ﴿ قُلْ هُوَ ٱللَّهُ أَحَدٌ، ٱللَّهُ ٱلصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ﴾", n:3},
+    {l:"سورة الفلق", t:"بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ ﴿ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ، مِن شَرِّ مَا خَلَقَ، وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ، وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴾", n:3},
+    {l:"سورة الناس", t:"بِسْمِ اللهِ الرَّحْمنِ الرَّحِيمِ ﴿ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ، مَلِكِ ٱلنَّاسِ، إِلَٰهِ ٱلنَّاسِ، مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ، ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ، مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ ﴾", n:3},
+    {t:"لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.", n:10},
+    {t:"سبحان الله وبحمده عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.", n:3},
+    {t:"سبحان الله وبحمده.", n:100},
+    {t:"اللهم بك أمسينا وبك أصبحنا، وبك نحيا وبك نموت وإليك المصير.", n:1},
+    {t:"أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذه الليلة وخير ما بعدها، وأعوذ بك من شر ما في هذه الليلة وشر ما بعدها، ربِّ أعوذ بك من الكسل وسوء الكِبَر، ربِّ أعوذ بك من عذاب في النار وعذاب في القبر.", n:1},
+    {t:"يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين.", n:3},
+    {t:"اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءًا أو أجرّه إلى مسلم.", n:1},
+    {t:"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي، اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديّ ومن خلفي وعن يميني وعن شمالي ومن فوقي، وأعوذ بعظمتك أن أُغتال من تحتي.", n:1},
+    {t:"بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.", n:3},
+    {t:"أعوذ بكلمات الله التامات من شر ما خلق.", n:3},
+    {t:"رضيت بالله ربًّا، وبالإسلام دينًا، وبمحمد صلى الله عليه وسلم نبيًّا.", n:3},
+    {t:"اللهم إني أمسيت أُشهدك، وأُشهد حملة عرشك، وملائكتك، وجميع خلقك، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك، وأن محمدًا عبدك ورسولك.", n:4},
+    {t:"اللهم ما أمسى بي من نعمة أو بأحد من خلقك، فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر.", n:1},
+    {t:"أمسينا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد صلى الله عليه وسلم، وعلى ملة أبينا إبراهيم حنيفًا مسلمًا وما كان من المشركين.", n:1},
+    {t:"اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.", n:3},
+    {t:"اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت.", n:3},
+    {t:"أمسينا وأمسى الملك لله رب العالمين، اللهم إني أسألك خير هذه الليلة: فتحها، ونصرها، ونورها، وبركتها، وهداها، وأعوذ بك من شر ما فيها وشر ما بعدها.", n:1},
+    {t:"اللهم صلِّ وسلِّم وبارك على نبينا محمد.", n:10},
+    {t:"اللهم إنا نعوذ بك من أن نشرك بك شيئًا نعلمه، ونستغفرك لما لا نعلمه.", n:3},
+    {t:"اللهم إني أعوذ بك من الهم والحزن، وأعوذ بك من العجز والكسل، وأعوذ بك من الجبن والبخل، وأعوذ بك من غلبة الدَّين وقهر الرجال.", n:3},
+    {t:"أستغفر الله العظيم الذي لا إله إلا هو، الحي القيوم، وأتوب إليه.", n:3},
+    {t:"يا رب لك الحمد كما ينبغي لجلال وجهك ولعظيم سلطانك.", n:3},
+    {t:"أستغفر الله وأتوب إليه.", n:100}
+  ],
+  nawm: [
+    {l:"آية الكرسي", t:"أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿ اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ ﴾ [البقرة ٢٥٥]", n:1},
+    {l:"خواتيم سورة البقرة", t:"أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ﴿ آمَنَ الرَّسُولُ بِمَا أُنْزِلَ إِلَيْهِ مِنْ رَبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِنْ رُسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ • لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ ﴾ [البقرة ٢٨٥–٢٨٦]", n:1},
+    {l:"سورة الإخلاص", t:"﴿ قُلْ هُوَ اللَّهُ أَحَدٌ، اللَّهُ الصَّمَدُ، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴾", n:3},
+    {l:"سورة الفلق", t:"﴿ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، مِن شَرِّ مَا خَلَقَ، وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ، وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ، وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴾", n:3},
+    {l:"سورة الناس", t:"﴿ قُلْ أَعُوذُ بِرَبِّ النَّاسِ، مَلِكِ النَّاسِ، إِلَٰهِ النَّاسِ، مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ، الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ، مِنَ الْجِنَّةِ وَالنَّاسِ ﴾", n:3},
+    {l:"تسبيح", t:"سُبْحَانَ اللَّهِ", n:33},
+    {l:"تحميد", t:"الْحَمْدُ لِلَّهِ", n:33},
+    {l:"تكبير", t:"اللَّهُ أَكْبَرُ", n:34},
+    {t:"اللهم قني عذابك يوم تبعث عبادك.", n:3},
+    {t:"اللهم رب السماوات ورب الأرض ورب العرش العظيم، ربنا ورب كل شيء، فالق الحب والنوى، ومنزل التوراة والإنجيل والقرآن، أعوذ بك من شر كل ذي شر أنت آخذ بناصيته، أنت الأول فليس قبلك شيء، وأنت الآخر فليس بعدك شيء، وأنت الظاهر فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقض عنا الدين واغننا من الفقر.", n:1},
+    {t:"اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي ومن شر الشيطان وشركه، وأن أقترف على نفسي سوءًا أو أجرّه إلى مسلم.", n:1},
+    {t:"اللهم إنك خلقت نفسي وأنت توفاها، لك مماتها ومحياها، إن أحييتها فاحفظها، وإن أمتّها فاغفر لها، اللهم إني أسألك العافية.", n:1},
+    {t:"باسمك اللهم أموت وأحيا.", n:1},
+    {t:"باسمك ربي وضعت جنبي، وبك أرفعه، فإن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين.", n:1},
+    {t:"الحمد لله الذي أطعمنا وسقانا، وكفانا، وآوانا، فكم ممن لا كافي له ولا مؤوي.", n:1},
+    {t:"اللهم أسلمت نفسي إليك، وفوضت أمري إليك، ووجهت وجهي إليك، وألجأت ظهري إليك، رغبةً ورهبةً إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت، وبنبيك الذي أرسلت.", n:1}
+  ]
+};
+
+const arNum = n => String(n); // standard Arabic numerals (0-9)
+const LS_LISTS = "azkarLists", LS_STATE = "azkarState";
+const TODAY = new Date().toISOString().slice(0,10);
+
+function haptic(ms){
+  try{
+    if(window.AndroidBridge && AndroidBridge.vibrate){ AndroidBridge.vibrate(ms); return; }
+    if(navigator.vibrate) navigator.vibrate(ms);
+  }catch(e){}
+}
+
+function defaults(){ return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+
+let LISTS;
+try{
+  const saved = JSON.parse(localStorage.getItem(LS_LISTS) || "null");
+  LISTS = (saved && saved.sabah && saved.masaa && saved.nawm) ? saved : defaults();
+}catch(e){ LISTS = defaults(); }
+
+function saveLists(){ try{ localStorage.setItem(LS_LISTS, JSON.stringify(LISTS)); }catch(e){} }
+
+let currentCat = "sabah";
+let editMode = false;
+let editingIndex = null;
+const state = {};
+
+function loadState(){
+  for(const cat in LISTS){ state[cat] = LISTS[cat].map(z => z.n); }
+  try{
+    const saved = JSON.parse(localStorage.getItem(LS_STATE) || "null");
+    if(saved && saved.date === TODAY){
+      for(const cat in LISTS){
+        if(Array.isArray(saved.state[cat]) && saved.state[cat].length === LISTS[cat].length){
+          state[cat] = saved.state[cat];
+        }
+      }
+      if(saved.cat && LISTS[saved.cat]) currentCat = saved.cat;
+    }
+  }catch(e){}
+}
+function saveState(){
+  try{ localStorage.setItem(LS_STATE, JSON.stringify({date: TODAY, cat: currentCat, state})); }catch(e){}
+}
+loadState();
+
+const cardsEl = document.getElementById("cards");
+const fillEl = document.getElementById("progressFill");
+const labelEl = document.getElementById("progressLabel");
+const bannerEl = document.getElementById("doneBanner");
+const editToggle = document.getElementById("editToggle");
+const resetBtn = document.getElementById("resetBtn");
+const addBtn = document.getElementById("addBtn");
+const restoreBtn = document.getElementById("restoreBtn");
+
+function render(){
+  cardsEl.innerHTML = "";
+  LISTS[currentCat].forEach((z, i) => {
+    cardsEl.appendChild(editingIndex === i ? buildEditCard(z, i) : buildCard(z, i));
+  });
+  updateProgress();
+}
+
+function buildCard(z, i){
+  const remaining = state[currentCat][i];
+  const done = remaining === 0;
+  const card = document.createElement("div");
+  card.className = "card" + (done ? " done" : "");
+  card.setAttribute("role","button");
+  card.setAttribute("tabindex","0");
+
+  if(z.l){
+    const label = document.createElement("span");
+    label.className = "label"; label.textContent = z.l;
+    card.appendChild(label);
+  }
+  const p = document.createElement("p");
+  p.className = "text"; p.textContent = z.t;
+  card.appendChild(p);
+
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  const bubble = document.createElement("div");
+  bubble.className = "count-bubble";
+  bubble.textContent = done ? "✓" : arNum(remaining);
+  const ofTotal = document.createElement("span");
+  ofTotal.className = "of-total"; ofTotal.textContent = "من " + arNum(z.n);
+  const hint = document.createElement("span");
+  hint.className = "hint"; hint.textContent = done ? "تم بحمد الله" : "اضغط للعدّ";
+  foot.append(bubble, ofTotal, hint);
+  card.appendChild(foot);
+
+  const tools = document.createElement("div");
+  tools.className = "tools";
+  const upB = document.createElement("button");
+  upB.className = "tool-btn move"; upB.textContent = "▲";
+  upB.title = "نقل لأعلى";
+  upB.disabled = (i === 0);
+  upB.addEventListener("click", e => { e.stopPropagation(); moveDhikr(i, -1); });
+  const downB = document.createElement("button");
+  downB.className = "tool-btn move"; downB.textContent = "▼";
+  downB.title = "نقل لأسفل";
+  downB.disabled = (i === LISTS[currentCat].length - 1);
+  downB.addEventListener("click", e => { e.stopPropagation(); moveDhikr(i, 1); });
+  tools.append(upB, downB);
+  const editB = document.createElement("button");
+  editB.className = "tool-btn"; editB.textContent = "✎ تعديل";
+  editB.addEventListener("click", e => { e.stopPropagation(); editingIndex = i; render(); });
+  const delB = document.createElement("button");
+  delB.className = "tool-btn danger"; delB.textContent = "🗑 حذف";
+  delB.addEventListener("click", e => {
+    e.stopPropagation();
+    if(confirm("حذف هذا الذكر من القائمة؟")){
+      LISTS[currentCat].splice(i,1);
+      state[currentCat].splice(i,1);
+      saveLists(); saveState(); render();
+    }
+  });
+  tools.append(editB, delB);
+  card.appendChild(tools);
+
+  card.addEventListener("click", () => tap(i, card));
+  card.addEventListener("keydown", e => {
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tap(i, card); }
+  });
+  return card;
+}
+
+function moveDhikr(i, dir){
+  const list = LISTS[currentCat], st = state[currentCat];
+  const j = i + dir;
+  if(j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  [st[i], st[j]] = [st[j], st[i]];
+  saveLists(); saveState();
+  render();
+  haptic(10);
+  const card = cardsEl.children[j];
+  if(card) card.scrollIntoView({behavior:"smooth", block:"center"});
+}
+
+function buildEditCard(z, i){
+  const card = document.createElement("div");
+  card.className = "card";
+  const form = document.createElement("div");
+  form.className = "edit-form";
+
+  const mk = (labelText, el) => {
+    const wrap = document.createElement("div");
+    const lab = document.createElement("label"); lab.textContent = labelText;
+    wrap.append(lab, el); return wrap;
+  };
+  const labelInput = document.createElement("input");
+  labelInput.type = "text"; labelInput.value = z.l || "";
+  labelInput.placeholder = "مثال: آية الكرسي";
+  const textArea = document.createElement("textarea");
+  textArea.value = z.t;
+  const numInput = document.createElement("input");
+  numInput.type = "number"; numInput.min = "1"; numInput.max = "9999";
+  numInput.inputMode = "numeric"; numInput.value = z.n;
+
+  const row = document.createElement("div");
+  row.className = "form-row";
+  row.append(mk("العنوان (اختياري)", labelInput), mk("عدد التكرار", numInput));
+  form.append(mk("نص الذكر", textArea), row);
+
+  const actions = document.createElement("div");
+  actions.className = "edit-actions";
+  const saveB = document.createElement("button");
+  saveB.className = "save-btn"; saveB.textContent = "حفظ";
+  saveB.addEventListener("click", () => {
+    const t = textArea.value.trim();
+    const n = Math.max(1, Math.min(9999, parseInt(numInput.value) || 1));
+    if(!t){ alert("نص الذكر لا يمكن أن يكون فارغًا"); return; }
+    const item = {t, n};
+    const l = labelInput.value.trim();
+    if(l) item.l = l;
+    LISTS[currentCat][i] = item;
+    state[currentCat][i] = n;          // counter restarts with the new repeat count
+    editingIndex = null;
+    saveLists(); saveState(); render();
+  });
+  const cancelB = document.createElement("button");
+  cancelB.className = "tool-btn"; cancelB.textContent = "إلغاء";
+  cancelB.addEventListener("click", () => { editingIndex = null; render(); });
+  actions.append(saveB, cancelB);
+  form.appendChild(actions);
+  card.appendChild(form);
+  return card;
+}
+
+function tap(i, card){
+  if(editMode) return;
+  if(state[currentCat][i] === 0) return;
+  state[currentCat][i]--;
+  haptic(12);
+  const bubble = card.querySelector(".count-bubble");
+  const hint = card.querySelector(".hint");
+  if(state[currentCat][i] === 0){
+    card.classList.add("done","just-done");
+    bubble.textContent = "✓";
+    hint.textContent = "تم بحمد الله";
+    haptic(60);
+    const next = card.nextElementSibling;
+    if(next) setTimeout(() => next.scrollIntoView({behavior:"smooth", block:"center"}), 380);
+  } else {
+    bubble.textContent = arNum(state[currentCat][i]);
+    bubble.classList.remove("bump");
+    void bubble.offsetWidth;
+    bubble.classList.add("bump");
+  }
+  updateProgress();
+  saveState();
+}
+
+function updateProgress(){
+  const arr = state[currentCat];
+  const total = arr.length;
+  const completed = arr.filter(v => v === 0).length;
+  fillEl.style.width = total ? (completed/total*100) + "%" : "0%";
+  labelEl.textContent = arNum(completed) + " / " + arNum(total);
+  bannerEl.classList.toggle("show", total > 0 && completed === total && !editMode);
+}
+
+editToggle.addEventListener("click", () => {
+  editMode = !editMode;
+  editingIndex = null;
+  document.body.classList.toggle("editing", editMode);
+  editToggle.classList.toggle("active", editMode);
+  resetBtn.classList.toggle("hidden", editMode);
+  addBtn.classList.toggle("hidden", !editMode);
+  restoreBtn.classList.toggle("hidden", !editMode);
+  render();
+});
+
+addBtn.addEventListener("click", () => {
+  LISTS[currentCat].push({t:"", n:1});
+  state[currentCat].push(1);
+  editingIndex = LISTS[currentCat].length - 1;
+  saveLists(); saveState(); render();
+  cardsEl.lastElementChild.scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+restoreBtn.addEventListener("click", () => {
+  if(confirm("استعادة القائمة الأصلية لهذا القسم؟ ستُحذف تعديلاتك على هذا القسم.")){
+    LISTS[currentCat] = defaults()[currentCat];
+    state[currentCat] = LISTS[currentCat].map(z => z.n);
+    editingIndex = null;
+    saveLists(); saveState(); render();
+  }
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    currentCat = tab.dataset.cat;
+    editingIndex = null;
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+    document.body.dataset.theme = currentCat;
+    saveState();
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+});
+
+resetBtn.addEventListener("click", () => {
+  state[currentCat] = LISTS[currentCat].map(z => z.n);
+  saveState();
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+document.body.dataset.theme = currentCat;
+document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.cat === currentCat ? "true" : "false"));
+render();
+</script>
+</body>
+</html>
